@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | LUXE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body>
+    <header class="site-header scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">LUXE</a>
+            <nav class="nav-links">
+                <a href="shop.html?cat=all">Shop All</a>
+                <a href="shop.html?cat=clothing">Clothing</a>
+                <a href="shop.html?cat=footwear">Footwear</a>
+                <a href="shop.html?cat=accessories">Accessories</a>
+                <a href="shop.html?cat=beauty">Beauty</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="login.html" class="nav-auth-link icon-btn"><svg width="24" height="24" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg></a>
+                <div class="nav-user-menu">
+                    <img src="" alt="User" class="user-avatar">
+                    <div class="user-dropdown">
+                        <a href="profile.html">Dashboard</a>
+                        <a href="profile.html?tab=orders">My Orders</a>
+                        <a href="#" onclick="Auth.logout(); return false;">Sign Out</a>
+                    </div>
+                </div>
+                <a href="wishlist.html" class="icon-btn" style="position:relative;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                    <span class="count-badge wishlist-count" style="display:none;">0</span>
+                </a>
+                <a href="cart.html" class="icon-btn nav-cart" style="position:relative;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="count-badge cart-count" style="display:none;">0</span>
+                </a>
+                <button class="hamburger"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-hero">
+        <h1 class="page-title font-display">Shopping Cart</h1>
+    </div>
+
+    <!-- Empty State -->
+    <div id="cart-empty" class="container cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <h2 class="font-display" style="font-size:2rem; margin-bottom:15px;">Your cart is empty</h2>
+        <p style="color:var(--text-m); margin-bottom:30px;">Looks like you haven't added anything to your cart yet.</p>
+        <a href="shop.html" class="btn btn-gold">Continue Shopping</a>
+    </div>
+
+    <!-- Filled State -->
+    <div id="cart-content" class="container cart-layout" style="display:none;">
+        <div class="cart-main">
+            <div class="cart-list" id="cart-items">
+                <!-- Items populated here via JS -->
+            </div>
+
+            <div
+                style="display:flex; justify-content:space-between; margin-top:30px; padding-top:20px; border-top:1px solid var(--border);">
+                <a href="shop.html" class="btn btn-outline">Continue Shopping</a>
+                <button class="btn btn-outline" style="border-color:var(--border);" onclick="confirmClearCart()">Clear
+                    Cart</button>
+            </div>
+        </div>
+
+        <aside class="cart-sidebar">
+            <div class="summary-sidebar">
+                <h3 class="summary-title">Order Summary</h3>
+
+                <div class="shipping-progress">
+                    <p class="progress-msg" id="shipping-msg">You're $X away from Free Shipping</p>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="shipping-bar" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="summary-lines">
+                    <div class="summary-line">
+                        <span>Items (<span id="sm-count">0</span>):</span>
+                        <span id="sm-subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-line" id="sm-discount-row" style="display:none;">
+                        <span>Discount:</span>
+                        <span id="sm-discount">-$0.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Shipping:</span>
+                        <span id="sm-shipping">$0.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Estimated Tax:</span>
+                        <span id="sm-tax">$0.00</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Total:</span>
+                        <span id="sm-total" class="gold">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="promo-code">
+                    <input type="text" id="promo-input" placeholder="Promo code">
+                    <button class="btn btn-outline" onclick="applyPromo()">Apply</button>
+                </div>
+                <p class="promo-hint">Try: LUXE10 · SAVE20 · WELCOME15</p>
+
+                <a href="checkout.html" class="btn btn-gold checkout-btn">Proceed to Checkout</a>
+
+                <div class="secure-note">
+                    <span>🔒</span> Secure 256-bit SSL encryption
+                </div>
+                <div style="text-align:center; font-size:1.5rem; letter-spacing:10px; margin-top:20px;">
+                    💳  🅿️
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Related Products -->
+    <section class="section container reveal" id="you-may-like" style="padding-top:20px;">
+        <div class="section-header">
+            <h2 class="section-title">You May Also Like</h2>
+        </div>
+        <div class="products-grid" id="related-products">
+            <!-- Rendered via JS -->
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-bottom" style="margin-top:0;">
+            <p>&copy; 2026 LUXE. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let discountPercent = 0;
+
+        function renderCartPage() {
+            const enriched = Cart.getEnrichedItems();
+            const container = document.getElementById('cart-content');
+            const emptyObj = document.getElementById('cart-empty');
+
+            if (enriched.length === 0) {
+                container.style.display = 'none';
+                emptyObj.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'grid';
+            emptyObj.style.display = 'none';
+
+            // Render Items
+            const itemsHtml = enriched.map(item => {
+                const p = item.product;
+                const variants = [];
+                if (item.size && item.size !== 'null') variants.push(`Size: ${item.size}`);
+                if (item.color && item.color !== 'null') {
+                    // Quick check if hex or word
+                    const cdisp = item.color.startsWith('#') ? item.color : item.color;
+                    variants.push(`Color: <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:${cdisp}; border:1px solid #666; vertical-align:middle; margin-left:4px;"></span>`);
+                }
+
+                return `
+                <div class="cart-item">
+                    <a href="product.html?id=${p.id}"><img src="${p.images[0]}" class="cart-item-img" alt="${p.name}"></a>
+                    <div class="cart-item-info">
+                        <div class="cart-item-brand">${p.brand}</div>
+                        <a href="product.html?id=${p.id}" class="cart-item-name">${p.name}</a>
+                        ${variants.length ? `<div class="cart-item-variants">${variants.join(' | ')}</div>` : ''}
+                        
+                        <div class="cart-item-actions">
+                            <div class="qty-stepper">
+                                <button class="qty-btn" onclick="updateItemQty('${item.key}', -1)">−</button>
+                                <input type="text" class="qty-input" value="${item.qty}" readonly>
+                                <button class="qty-btn" onclick="updateItemQty('${item.key}', 1)">+</button>
+                            </div>
+                            <div class="cart-item-price">${formatPrice(p.price * item.qty)}</div>
+                        </div>
+                        <div style="margin-top:15px;">
+                            <button class="remove-btn" onclick="Cart.removeItem('${item.key}'); renderCartPage(); window.showToast('Item removed','info');">Remove</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('cart-items').innerHTML = itemsHtml;
+
+            // Render Summary
+            const subtotal = Cart.getSubtotal();
+            const discount = subtotal * (discountPercent / 100);
+            const subAfterDiscount = subtotal - discount;
+            const tax = subAfterDiscount * STORE.taxRate;
+            let ship = 0;
+            if (subAfterDiscount < STORE.freeShippingThreshold && subAfterDiscount > 0) ship = 12;
+            const total = subAfterDiscount + tax + ship;
+
+            document.getElementById('sm-count').textContent = Cart.getCount();
+            document.getElementById('sm-subtotal').textContent = formatPrice(subtotal);
+            document.getElementById('sm-shipping').textContent = ship === 0 ? 'Free' : formatPrice(ship);
+            document.getElementById('sm-tax').textContent = formatPrice(tax);
+            document.getElementById('sm-total').textContent = formatPrice(total);
+
+            const rowDiscount = document.getElementById('sm-discount-row');
+            if (discount > 0) {
+                rowDiscount.style.display = 'flex';
+                document.getElementById('sm-discount').textContent = '-' + formatPrice(discount);
+            } else {
+                rowDiscount.style.display = 'none';
+            }
+
+            // Shipping Bar
+            const msg = document.getElementById('shipping-msg');
+            const bar = document.getElementById('shipping-bar');
+
+            if (subAfterDiscount >= STORE.freeShippingThreshold) {
+                msg.innerHTML = '<span class="gold">🚚 Free shipping unlocked!</span>';
+                bar.style.width = '100%';
+                bar.classList.add('full');
+            } else {
+                const diff = STORE.freeShippingThreshold - subAfterDiscount;
+                msg.innerHTML = `You're <span class="gold">${formatPrice(diff)}</span> away from Free Shipping`;
+                const pct = (subAfterDiscount / STORE.freeShippingThreshold) * 100;
+                bar.style.width = `${pct}%`;
+                bar.classList.remove('full');
+            }
+        }
+
+        window.updateItemQty = function (key, delta) {
+            const item = Cart.getItemsRaw().find(i => i.key === key);
+            if (item) {
+                const nq = item.qty + delta;
+                Cart.updateQty(key, nq);
+                renderCartPage();
+            }
+        }
+
+        window.applyPromo = function () {
+            const val = document.getElementById('promo-input').value.toUpperCase().trim();
+            if (!val) return;
+
+            if (val === 'LUXE10') discountPercent = 10;
+            else if (val === 'SAVE20') discountPercent = 20;
+            else if (val === 'WELCOME15') discountPercent = 15;
+            else {
+                showToast("Invalid promo code", "error");
+                document.getElementById('promo-input').value = '';
+                return;
+            }
+            showToast(`${discountPercent}% off applied!`, "success");
+            // Store it temporarily for checkout if needed
+            sessionStorage.setItem('luxe_discount', discountPercent);
+            renderCartPage();
+        }
+
+        window.confirmClearCart = function () {
+            if (confirm("Are you sure you want to empty your cart?")) {
+                Cart.clear();
+                discountPercent = 0;
+                sessionStorage.removeItem('luxe_discount');
+                renderCartPage();
+            }
+        }
+
+        function renderRelated() {
+            const allProducts = PRODUCTS.sort(() => 0.5 - Math.random());
+            const items = Cart.getItemsRaw().map(i => i.productId);
+            // find 4 products not in cart
+            const recs = allProducts.filter(p => !items.includes(p.id)).slice(0, 4);
+            document.getElementById('related-products').innerHTML = recs.map(p => renderProductCard(p)).join('');
+        }
+
+        function pageInit() {
+            // Restore session discount if navigating back
+            const storedDisc = sessionStorage.getItem('luxe_discount');
+            if (storedDisc) {
+                discountPercent = parseInt(storedDisc);
+                document.getElementById('promo-input').value = 'ACTIVE PROMO';
+            }
+            renderCartPage();
+            renderRelated();
+        }
+    </script>
+</body>
+
+</html>

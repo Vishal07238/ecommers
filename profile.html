@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | LUXE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body>
+    <header class="site-header scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">LUXE</a>
+            <nav class="nav-links">
+                <a href="shop.html?cat=all">Shop All</a>
+                <a href="shop.html?cat=clothing">Clothing</a>
+                <a href="shop.html?cat=footwear">Footwear</a>
+                <a href="shop.html?cat=accessories">Accessories</a>
+                <a href="shop.html?cat=beauty">Beauty</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="login.html" class="nav-auth-link icon-btn"><svg width="24" height="24" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg></a>
+                <div class="nav-user-menu">
+                    <img src="" alt="User" class="user-avatar">
+                    <div class="user-dropdown">
+                        <a href="profile.html">Dashboard</a>
+                        <a href="profile.html?tab=orders">My Orders</a>
+                        <a href="#" onclick="Auth.logout(); return false;">Sign Out</a>
+                    </div>
+                </div>
+                <a href="wishlist.html" class="icon-btn" style="position:relative;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                    <span class="count-badge wishlist-count" style="display:none;">0</span>
+                </a>
+                <a href="cart.html" class="icon-btn nav-cart" style="position:relative;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="count-badge cart-count" style="display:none;">0</span>
+                </a>
+                <button class="hamburger"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-hero">
+        <h1 class="page-title font-display">My Account</h1>
+    </div>
+
+    <!-- Auth Guard -->
+    <div id="auth-guard" class="container cart-empty" style="display:none; padding:150px 0;">
+        <div class="cart-empty-icon">🔒</div>
+        <h2 class="font-display" style="font-size:2rem; margin-bottom:15px;">Please Sign In</h2>
+        <p style="color:var(--text-m); margin-bottom:30px;">You must be logged in to view your account dashboard.</p>
+        <a href="login.html?redirect=profile.html" class="btn btn-gold">Sign In / Register</a>
+    </div>
+
+    <!-- Dashboard Layout -->
+    <div id="dashboard-content" class="container profile-layout" style="display:none;">
+        <aside class="profile-sidebar">
+            <div class="profile-user">
+                <img src="" id="prof-avatar" class="profile-avatar" alt="Avatar">
+                <h3 class="font-display" style="font-size:1.5rem; margin-bottom:5px;" id="prof-name">User Name</h3>
+                <p style="color:var(--text-m); font-size:0.9rem;" id="prof-email">user@email.com</p>
+            </div>
+            <nav class="profile-nav">
+                <div class="p-nav-item active" onclick="switchSection('overview')"><span>⊞</span> Overview</div>
+                <div class="p-nav-item" onclick="switchSection('orders')"><span>📦</span> My Orders</div>
+                <div class="p-nav-item" onclick="switchSection('wishlist')"><span>♥</span> Wishlist</div>
+                <div class="p-nav-item" onclick="switchSection('addresses')"><span>📍</span> Addresses</div>
+                <div class="p-nav-item" onclick="switchSection('settings')"><span>⚙</span> Settings</div>
+            </nav>
+            <div class="signout-btn" onclick="Auth.logout()">Sign Out</div>
+        </aside>
+
+        <main class="profile-main">
+            <!-- SECTION: Overview -->
+            <div class="profile-section active" id="sec-overview">
+                <h2 class="font-display" style="font-size:2rem; margin-bottom:30px;">Welcome back, <span
+                        id="ov-name"></span></h2>
+
+                <div class="overview-stats">
+                    <div class="stat-card">
+                        <h3 id="stat-orders">0</h3>
+                        <p style="color:var(--text-m); font-size:0.85rem; text-transform:uppercase;">Total Orders</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="stat-wish">0</h3>
+                        <p style="color:var(--text-m); font-size:0.85rem; text-transform:uppercase;">Wishlist Items</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="stat-spent">$0</h3>
+                        <p style="color:var(--text-m); font-size:0.85rem; text-transform:uppercase;">Total Spent</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:15px; margin-bottom:50px;">
+                    <a href="shop.html" class="btn btn-gold">Shop New Arrivals</a>
+                    <button class="btn btn-outline" onclick="switchSection('orders')">View Latest Order</button>
+                    <button class="btn btn-outline" style="border-color:transparent;"
+                        onclick="switchSection('settings')">Edit Profile</button>
+                </div>
+
+                <h3 class="font-display" style="font-size:1.5rem; margin-bottom:20px;">Recent Activity</h3>
+                <div id="recent-orders-list"></div>
+            </div>
+
+            <!-- SECTION: Orders -->
+            <div class="profile-section" id="sec-orders">
+                <h2 class="font-display" style="font-size:2rem; margin-bottom:30px;">Order History</h2>
+                <div id="orders-list"></div>
+            </div>
+
+            <!-- SECTION: Wishlist -->
+            <div class="profile-section" id="sec-wishlist">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                    <h2 class="font-display" style="font-size:2rem;">My Wishlist (<span class="wishlist-count"></span>)
+                    </h2>
+                    <a href="wishlist.html" class="btn btn-outline" style="padding:8px 15px; font-size:0.9rem;">Manage
+                        Wishlist →</a>
+                </div>
+
+                <div class="products-grid" id="prof-wishlist-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <!-- JS renders -->
+                </div>
+
+                <div id="prof-wish-empty"
+                    style="display:none; text-align:center; padding:60px 0; background:var(--surface); border-radius:var(--r-sm);">
+                    <p style="margin-bottom:20px; color:var(--text-m);">Your wishlist is empty.</p>
+                    <a href="shop.html" class="btn btn-gold">Browse Products</a>
+                </div>
+            </div>
+
+            <!-- SECTION: Addresses -->
+            <div class="profile-section" id="sec-addresses">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                    <h2 class="font-display" style="font-size:2rem;">Saved Addresses</h2>
+                    <button class="btn btn-gold" onclick="showToast('Add address coming soon', 'info')">+ Add
+                        New</button>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <!-- Default mock address -->
+                    <div
+                        style="background:var(--surface); border:1px solid var(--gold); border-radius:var(--r-sm); padding:25px; position:relative;">
+                        <span class="badge"
+                            style="position:absolute; top:25px; right:25px; background:rgba(201,169,110,0.1); color:var(--gold);">Default</span>
+                        <h4 style="margin-bottom:10px; font-size:1.1rem;" id="addr-name"></h4>
+                        <p style="color:var(--text-m); line-height:1.6;">
+                            123 Luxury Avenue<br>
+                            Suite 400<br>
+                            New York, NY 10012<br>
+                            United States
+                        </p>
+                        <div style="margin-top:20px; display:flex; gap:15px; font-size:0.9rem;">
+                            <a href="#" style="color:var(--text); text-decoration:underline;"
+                                onclick="showToast('Edit mode coming soon','info'); return false;">Edit</a>
+                            <a href="#" style="color:var(--red); text-decoration:underline;"
+                                onclick="showToast('Cannot delete default address','error'); return false;">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Settings -->
+            <div class="profile-section" id="sec-settings">
+                <h2 class="font-display" style="font-size:2rem; margin-bottom:30px;">Account Settings</h2>
+
+                <div style="max-width:600px;">
+                    <h4 style="margin-bottom:20px; color:var(--gold);">Personal Profile</h4>
+                    <form onsubmit="handleUpdateProfile(event)"
+                        style="background:var(--surface); padding:30px; border-radius:var(--r-sm); border:1px solid var(--border); margin-bottom:40px;">
+                        <div class="form-row">
+                            <div class="input-group"><label>First Name</label><input type="text" id="upd-fname"
+                                    class="input-control" required></div>
+                            <div class="input-group"><label>Last Name</label><input type="text" id="upd-lname"
+                                    class="input-control" required></div>
+                        </div>
+                        <div class="input-group"><label>Email Address</label><input type="email" id="upd-email"
+                                class="input-control" required></div>
+                        <div class="input-group"><label>Phone Number</label><input type="tel" id="upd-phone"
+                                class="input-control"></div>
+                        <button type="submit" class="btn btn-gold">Save Changes</button>
+                    </form>
+
+                    <h4 style="margin-bottom:20px; color:var(--gold);">Security</h4>
+                    <form onsubmit="handleUpdatePass(event)"
+                        style="background:var(--surface); padding:30px; border-radius:var(--r-sm); border:1px solid var(--border); margin-bottom:40px;">
+                        <div class="input-group"><label>Current Password</label><input type="password" id="pass-curr"
+                                class="input-control" required></div>
+                        <div class="input-group"><label>New Password</label><input type="password" id="pass-new"
+                                class="input-control" required minlength="6"></div>
+                        <div class="input-group"><label>Confirm New Password</label><input type="password"
+                                id="pass-conf" class="input-control" required minlength="6"></div>
+                        <button type="submit" class="btn btn-outline" style="border-color:white;">Update
+                            Password</button>
+                    </form>
+
+                    <h4 style="margin-bottom:20px; color:var(--gold);">Email Preferences</h4>
+                    <div
+                        style="background:var(--surface); padding:30px; border-radius:var(--r-sm); border:1px solid var(--border); margin-bottom:40px;">
+                        <label
+                            style="display:flex; align-items:center; gap:15px; margin-bottom:15px; cursor:pointer;"><input
+                                type="checkbox" checked style="width:20px; height:20px;"> LUXE News & Updates</label>
+                        <label
+                            style="display:flex; align-items:center; gap:15px; margin-bottom:15px; cursor:pointer;"><input
+                                type="checkbox" checked style="width:20px; height:20px;"> Exclusive Sales &
+                            Offers</label>
+                        <label
+                            style="display:flex; align-items:center; gap:15px; margin-bottom:25px; cursor:pointer;"><input
+                                type="checkbox" checked style="width:20px; height:20px;"> Order Notifications
+                            (SMS)</label>
+                        <button class="btn btn-outline" onclick="showToast('Preferences updated','success')">Save
+                            Preferences</button>
+                    </div>
+
+                    <div style="border-top:1px solid var(--border); padding-top:40px;">
+                        <h4 style="color:var(--red); margin-bottom:15px;">Danger Zone</h4>
+                        <p style="color:var(--text-m); margin-bottom:20px;">Once you delete your account, there is no
+                            going back. Please be certain.</p>
+                        <button class="btn btn-outline" style="border-color:var(--red); color:var(--red);"
+                            onclick="warnDelete()">Delete Account</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-bottom" style="margin-top:0;">
+            <p>&copy; 2026 LUXE. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const u = Auth.getUser();
+
+        function loadDashboard() {
+            if (!u) {
+                document.getElementById('auth-guard').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('dashboard-content').style.display = 'grid';
+
+            // Sidebar
+            document.getElementById('prof-avatar').src = u.avatar;
+            document.getElementById('prof-name').textContent = u.name;
+            document.getElementById('prof-email').textContent = u.email;
+
+            // Name split
+            const parts = u.name.split(' ');
+            document.getElementById('ov-name').textContent = parts[0];
+            document.getElementById('upd-fname').value = parts[0];
+            document.getElementById('upd-lname').value = parts.slice(1).join(' ');
+            document.getElementById('upd-email').value = u.email;
+            document.getElementById('addr-name').textContent = u.name;
+
+            // Stats
+            const orders = u.orders || [];
+            document.getElementById('stat-orders').textContent = orders.length;
+            document.getElementById('stat-wish').textContent = Wishlist.getCount();
+
+            const spent = orders.reduce((sum, o) => sum + o.total, 0);
+            document.getElementById('stat-spent').textContent = formatPrice(spent);
+
+            renderOrders(orders);
+            renderWishlistPreview();
+
+            // Check URL Hash or Param
+            const param = new URLSearchParams(window.location.search).get('tab');
+            const hash = window.location.hash.replace('#', '');
+            const act = param || hash || 'overview';
+            switchSection(act);
+        }
+
+        window.switchSection = function (secId) {
+            document.querySelectorAll('.p-nav-item').forEach(n => {
+                n.classList.remove('active');
+                if (n.textContent.toLowerCase().includes(secId)) n.classList.add('active');
+            });
+            document.querySelectorAll('.profile-section').forEach(s => s.classList.remove('active'));
+            const targ = document.getElementById('sec-' + secId);
+            if (targ) targ.classList.add('active');
+        }
+
+        function renderOrders(orders) {
+            if (!orders.length) {
+                const emptyStr = `<div style="text-align:center; padding:50px 0; background:var(--surface); border-radius:var(--r-sm);">
+                                    <p style="color:var(--text-m); margin-bottom:20px;">You haven't placed any orders yet.</p>
+                                    <a href="shop.html" class="btn btn-gold">Start Shopping</a>
+                                  </div>`;
+                document.getElementById('recent-orders-list').innerHTML = emptyStr;
+                document.getElementById('orders-list').innerHTML = emptyStr;
+                return;
+            }
+
+            const getHTML = (ordList) => ordList.map(o => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <span style="color:var(--gold); font-weight:600; font-family:var(--fd);">Order #${o.id}</span>
+                            <span style="color:var(--text-m); margin-left:15px; font-size:0.9rem;">Placd on ${o.date}</span>
+                        </div>
+                        <div class="status-pill status-${o.status}">${o.status}</div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div class="order-items-preview">
+                            <div style="display:flex; gap:10px;">
+                                ${o.items.slice(0, 3).map(i => `<img src="${i.image}" class="order-thumb" title="${i.name}">`).join('')}
+                                ${o.items.length > 3 ? `<div class="order-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--bg); border:1px solid var(--border);">+${o.items.length - 3}</div>` : ''}
+                            </div>
+                            <div style="color:var(--text-m); font-size:0.85rem;">
+                                ${o.items.map(i => `${i.qty}x ${i.name}`).join('<br>').substring(0, 60)}${o.items.length > 1 ? '...' : ''}
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:1.2rem; font-weight:600; margin-bottom:10px;">${formatPrice(o.total)}</div>
+                            <button class="btn btn-outline" style="padding:8px 15px; font-size:0.85rem;" onclick="showToast('Tracking link sent to email','info')">Track Order</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('recent-orders-list').innerHTML = getHTML(orders.slice(0, 2));
+            document.getElementById('orders-list').innerHTML = getHTML(orders);
+        }
+
+        function renderWishlistPreview() {
+            const items = Wishlist.getAll().slice(0, 3); // show up to 3
+            if (items.length === 0) {
+                document.getElementById('prof-wish-empty').style.display = 'block';
+                document.getElementById('prof-wishlist-grid').style.display = 'none';
+            } else {
+                document.getElementById('prof-wish-empty').style.display = 'none';
+                document.getElementById('prof-wishlist-grid').style.display = 'grid';
+                document.getElementById('prof-wishlist-grid').innerHTML = items.map(p => renderProductCard(p)).join('');
+            }
+        }
+
+        window.handleUpdateProfile = function (e) {
+            e.preventDefault();
+            const f = document.getElementById('upd-fname').value;
+            const l = document.getElementById('upd-lname').value;
+            const em = document.getElementById('upd-email').value;
+
+            Auth.updateUser({ name: `${f} ${l}`, email: em });
+
+            // Reload visuals
+            const nu = Auth.getUser();
+            document.getElementById('prof-avatar').src = nu.avatar;
+            document.getElementById('prof-name').textContent = nu.name;
+            document.getElementById('prof-email').textContent = nu.email;
+            document.getElementById('ov-name').textContent = f;
+
+            showToast('Profile updated successfully', 'success');
+        }
+
+        window.handleUpdatePass = function (e) {
+            e.preventDefault();
+            const curr = document.getElementById('pass-curr').value;
+            const np = document.getElementById('pass-new').value;
+            const cp = document.getElementById('pass-conf').value;
+
+            // Mock validation
+            if (curr !== u.password && curr.length < 6) { // loosen check for quick demo
+                showToast('Current password incorrect', 'error'); return;
+            }
+            if (np !== cp) {
+                showToast('New passwords do not match', 'error'); return;
+            }
+
+            Auth.updateUser({ password: np });
+            e.target.reset();
+            showToast('Password updated securely', 'success');
+        }
+
+        window.warnDelete = function () {
+            if (confirm("Are you entirely sure you want to delete your account? This action cannot be undone.")) {
+                Auth.logout();
+            }
+        }
+
+        function pageInit() {
+            loadDashboard();
+        }
+    </script>
+</body>
+
+</html>

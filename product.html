@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | LUXE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body>
+    <header class="site-header scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">LUXE</a>
+            <nav class="nav-links">
+                <a href="shop.html?cat=all">Shop All</a>
+                <a href="shop.html?cat=clothing">Clothing</a>
+                <a href="shop.html?cat=footwear">Footwear</a>
+                <a href="shop.html?cat=accessories">Accessories</a>
+                <a href="shop.html?cat=beauty">Beauty</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="login.html" class="nav-auth-link icon-btn"><svg width="24" height="24" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg></a>
+                <div class="nav-user-menu">
+                    <img src="" alt="User" class="user-avatar">
+                    <div class="user-dropdown">
+                        <a href="profile.html">Dashboard</a>
+                        <a href="profile.html?tab=orders">My Orders</a>
+                        <a href="#" onclick="Auth.logout(); return false;">Sign Out</a>
+                    </div>
+                </div>
+                <a href="wishlist.html" class="icon-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                        </path>
+                    </svg>
+                    <span class="count-badge wishlist-count" style="display:none;">0</span>
+                </a>
+                <a href="cart.html" class="icon-btn nav-cart">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="count-badge cart-count" style="display:none;">0</span>
+                </a>
+                <button class="hamburger"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Error State -->
+    <div id="error-state" class="container shop-layout" style="display:none; text-align:center; padding: 150px 0;">
+        <h1 class="font-display" style="font-size:3rem; margin-bottom:20px;">Product Not Found</h1>
+        <p style="color:var(--text-m); margin-bottom:30px;">The product you are looking for does not exist or has been
+            removed.</p>
+        <a href="shop.html" class="btn btn-gold">Back to Shop</a>
+    </div>
+
+    <!-- Product Layout -->
+    <div id="product-content" class="container product-layout">
+        <!-- Gallery -->
+        <div class="product-gallery">
+            <div class="thumbnails" id="pd-thumbnails">
+                <!-- Rendered via JS -->
+            </div>
+            <div class="main-image-container" id="main-image-container">
+                <img src="" alt="Product" class="main-image" id="pd-main-img">
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="product-details">
+            <div class="breadcrumb" style="margin-bottom:20px;" id="pd-breadcrumb">
+                <a href="index.html">Home</a> <span>›</span> <a href="shop.html">Shop</a> <span>›</span> <a href="#"
+                    id="bc-cat">Category</a> <span>›</span> <span style="color:var(--text);" id="bc-name">Product</span>
+            </div>
+
+            <span class="pd-badge" id="pd-badge" style="display:none;"></span>
+            <div class="pd-brand" id="pd-brand"></div>
+            <h1 class="pd-title font-display" id="pd-name"></h1>
+
+            <div class="pd-meta">
+                <div class="product-rating" id="pd-rating"></div>
+                <div class="pd-stock" id="pd-stock">In Stock</div>
+            </div>
+
+            <div class="pd-price-row" id="pd-price">
+                <!-- JS populated -->
+            </div>
+
+            <p class="pd-desc" id="pd-desc"></p>
+
+            <!-- Variables -->
+            <div class="selector-group" id="size-selector-group" style="display:none;">
+                <div class="selector-header">
+                    <span class="selector-title">Select Size</span>
+                    <span class="size-guide">Size Guide</span>
+                </div>
+                <div class="sizes-grid" id="pd-sizes"></div>
+            </div>
+
+            <div class="selector-group" id="color-selector-group" style="display:none;">
+                <div class="selector-header">
+                    <span class="selector-title">Select Color</span>
+                </div>
+                <div class="colors-row" id="pd-colors"></div>
+            </div>
+
+            <div class="action-row">
+                <div class="qty-stepper">
+                    <button class="qty-btn" onclick="updateLocalQty(-1)">−</button>
+                    <input type="text" class="qty-input" id="local-qty" value="1" readonly>
+                    <button class="qty-btn" onclick="updateLocalQty(1)">+</button>
+                </div>
+                <button class="btn btn-outline add-to-cart-btn" onclick="handleAddToCart()">Add to Cart</button>
+                <button class="btn buy-now-btn" onclick="handleBuyNow()">Buy Now</button>
+                <button class="pd-wishlist-btn" id="pd-wishlist-btn">♥</button>
+            </div>
+
+            <div class="guarantees">
+                <div class="guarantee-item"><span>🚚</span> Free express shipping</div>
+                <div class="guarantee-item"><span>↩️</span> 30-day extended returns</div>
+                <div class="guarantee-item"><span>🔒</span> Secure 256-bit checkout</div>
+                <div class="guarantee-item"><span>✓</span> 100% authenticity guaranteed</div>
+            </div>
+
+            <div class="product-tabs">
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="switchTab('desc')">Description</button>
+                    <button class="tab-btn" onclick="switchTab('details')">Details</button>
+                    <button class="tab-btn" onclick="switchTab('reviews')">Reviews</button>
+                    <button class="tab-btn" onclick="switchTab('shipping')">Shipping</button>
+                </div>
+                <div class="tab-content active" id="tab-desc">
+                    <p id="pd-long-desc" style="margin-bottom:20px;"></p>
+                    <p><strong>About <span id="pd-brand-desc"></span></strong><br>Craftsmanship and luxury define this
+                        legacy maison, offering unparalleled quality and timeless design.</p>
+                </div>
+                <div class="tab-content" id="tab-details">
+                    <ul class="details-list">
+                        <li><strong>Brand:</strong> <span id="det-brand"></span></li>
+                        <li><strong>Category:</strong> <span id="det-cat"></span></li>
+                        <li><strong>SKU:</strong> LX<span id="det-sku"></span></li>
+                        <li><strong>Tags:</strong> <span id="det-tags"></span></li>
+                    </ul>
+                </div>
+                <div class="tab-content" id="tab-reviews">
+                    <div class="reviews-summary">
+                        <div class="rating-big" id="rev-rating"></div>
+                        <div class="rating-bars">
+                            <div class="bar-row"><span>5★</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:75%"></div>
+                                </div><span>75%</span>
+                            </div>
+                            <div class="bar-row"><span>4★</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:15%"></div>
+                                </div><span>15%</span>
+                            </div>
+                            <div class="bar-row"><span>3★</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:5%"></div>
+                                </div><span>5%</span>
+                            </div>
+                            <div class="bar-row"><span>2★</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:3%"></div>
+                                </div><span>3%</span>
+                            </div>
+                            <div class="bar-row"><span>1★</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:2%"></div>
+                                </div><span>2%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="review-cards">
+                        <div class="review-card">
+                            <div class="reviewer-info">
+                                <div class="reviewer-profile">
+                                    <div class="reviewer-avatar">EC</div>
+                                    <div>
+                                        <span class="reviewer-name">Emma C. <span class="verified-badge">✓ Verified
+                                                Buyer</span></span>
+                                        <div class="star gold" style="font-size:0.8rem;">★★★★★</div>
+                                    </div>
+                                </div>
+                                <span class="review-date">2 weeks ago</span>
+                            </div>
+                            <p class="review-text">Absolutely stunning. The quality is exactly what you would expect
+                                from this brand. Fits perfectly and arrived beautifully packaged.</p>
+                        </div>
+                        <div class="review-card">
+                            <div class="reviewer-info">
+                                <div class="reviewer-profile">
+                                    <div class="reviewer-avatar">JM</div>
+                                    <div>
+                                        <span class="reviewer-name">James M. <span class="verified-badge">✓ Verified
+                                                Buyer</span></span>
+                                        <div class="star gold" style="font-size:0.8rem;">★★★★★</div>
+                                    </div>
+                                </div>
+                                <span class="review-date">1 month ago</span>
+                            </div>
+                            <p class="review-text">Incredible craftsmanship. Worth every penny.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-shipping">
+                    <ul class="details-list">
+                        <li><strong>Standard Shipping:</strong> $12.00 (5-7 business days)</li>
+                        <li><strong>Express Shipping:</strong> $24.00 (2-3 business days)</li>
+                        <li><strong>International:</strong> Available at checkout</li>
+                    </ul>
+                    <p style="margin-top:20px; font-size:0.9rem;"><em>Dispatch note: Orders placed before 2PM EST will
+                            be dispatched the same business day.</em></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <section class="section container reveal" id="related-section" style="display:none; padding-top:20px;">
+        <div class="section-header">
+            <h2 class="section-title">You May Also Like</h2>
+        </div>
+        <div class="products-grid" id="related-products">
+            <!-- Rendered via JS -->
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-bottom" style="margin-top:0;">
+            <p>&copy; 2026 LUXE. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let product = null;
+        let selectedSize = null;
+        let selectedColor = null;
+
+        function loadProduct() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) return showError();
+
+            product = getProductById(id);
+            if (!product) return showError();
+
+            document.getElementById('product-content').style.display = 'grid';
+            document.getElementById('related-section').style.display = 'block';
+
+            // Populate Text
+            document.getElementById('bc-cat').textContent = product.category.charAt(0).toUpperCase() + product.category.slice(1);
+            document.getElementById('bc-cat').href = `shop.html?cat=${product.category}`;
+            document.getElementById('bc-name').textContent = product.name;
+
+            document.getElementById('pd-brand').textContent = product.brand;
+            document.getElementById('pd-brand-desc').textContent = product.brand;
+            document.getElementById('pd-name').textContent = product.name;
+            document.title = `${product.name} - ${product.brand} | LUXE`;
+
+            if (product.badge) {
+                const b = document.getElementById('pd-badge');
+                b.textContent = product.badge;
+                b.style.display = 'inline-block';
+            }
+
+            document.getElementById('pd-rating').innerHTML = getStarHTML(product.rating) + ` <span class="review-count">(${product.reviews} reviews)</span>`;
+            document.getElementById('rev-rating').textContent = product.rating.toFixed(1);
+
+            let pHTML = `<span class="pd-current-price">${formatPrice(product.price)}</span>`;
+            if (product.originalPrice) {
+                const sav = Math.round((1 - product.price / product.originalPrice) * 100);
+                pHTML += `<span class="pd-original-price">${formatPrice(product.originalPrice)}</span>
+                          <span class="savings-pill">Save ${sav}%</span>`;
+            }
+            document.getElementById('pd-price').innerHTML = pHTML;
+
+            document.getElementById('pd-desc').textContent = product.description;
+            document.getElementById('pd-long-desc').textContent = product.description;
+
+            // Details
+            document.getElementById('det-brand').textContent = product.brand;
+            document.getElementById('det-cat').textContent = product.category;
+            document.getElementById('det-sku').textContent = product.id.toString().padStart(6, '0');
+            document.getElementById('det-tags').textContent = product.tags.join(', ');
+
+            // Stock
+            if (!product.inStock) {
+                document.getElementById('pd-stock').textContent = 'Out of Stock';
+                document.getElementById('pd-stock').style.color = 'var(--text-m)';
+                document.querySelector('.add-to-cart-btn').disabled = true;
+                document.querySelector('.buy-now-btn').disabled = true;
+            }
+
+            // Images
+            if (product.images.length > 0) {
+                document.getElementById('pd-main-img').src = product.images[0];
+                const thumbsHtml = product.images.map((img, idx) =>
+                    `<img src="${img}" class="thumb ${idx === 0 ? 'active' : ''}" onmouseover="setMainImg(this, '${img}')" onclick="setMainImg(this, '${img}')">`
+                ).join('');
+                document.getElementById('pd-thumbnails').innerHTML = thumbsHtml;
+            }
+
+            // Sizes
+            if (product.sizes && product.sizes.length > 0) {
+                document.getElementById('size-selector-group').style.display = 'block';
+                selectedSize = product.sizes[0];
+                document.getElementById('pd-sizes').innerHTML = product.sizes.map(s =>
+                    `<button class="size-btn ${s === selectedSize ? 'selected' : ''}" onclick="selectSize(this, '${s}')">${s}</button>`
+                ).join('');
+            }
+
+            // Colors
+            if (product.colors && product.colors.length > 0) {
+                document.getElementById('color-selector-group').style.display = 'block';
+                selectedColor = product.colors[0];
+                document.getElementById('pd-colors').innerHTML = product.colors.map(c =>
+                    `<div class="color-swatch ${c === selectedColor ? 'selected' : ''}" style="background-color:${c}" onclick="selectColor(this, '${c}')"></div>`
+                ).join('');
+            }
+
+            // Wishlist btn
+            const wlBtn = document.getElementById('pd-wishlist-btn');
+            wlBtn.setAttribute('data-wl-id', product.id);
+            if (Wishlist.has(product.id)) wlBtn.classList.add('active');
+            wlBtn.onclick = () => window.handleWishlistToggle(product.id, wlBtn);
+
+            // Zoom effect
+            const mainContainer = document.getElementById('main-image-container');
+            const mainImg = document.getElementById('pd-main-img');
+            mainContainer.addEventListener('mousemove', function (e) {
+                const rect = mainContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                mainImg.style.transformOrigin = `${x}px ${y}px`;
+                mainImg.style.transform = "scale(1.5)";
+            });
+            mainContainer.addEventListener('mouseleave', function () {
+                mainImg.style.transformOrigin = "center center";
+                mainImg.style.transform = "scale(1)";
+            });
+
+            // Related
+            const rel = getRelatedProducts(product, 4);
+            document.getElementById('related-products').innerHTML = rel.map(p => renderProductCard(p)).join('');
+        }
+
+        window.setMainImg = function (el, src) {
+            document.getElementById('pd-main-img').src = src;
+            document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        window.selectSize = function (el, s) {
+            selectedSize = s;
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        window.selectColor = function (el, c) {
+            selectedColor = c;
+            document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        window.updateLocalQty = function (d) {
+            const input = document.getElementById('local-qty');
+            let val = parseInt(input.value) + d;
+            if (val < 1) val = 1;
+            if (val > 10) val = 10;
+            input.value = val;
+        }
+
+        window.switchTab = function (tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+        }
+
+        window.handleAddToCart = function () {
+            if (!product) return;
+            const qty = parseInt(document.getElementById('local-qty').value);
+            Cart.addItem(product.id, qty, selectedSize, selectedColor);
+        }
+
+        window.handleBuyNow = function () {
+            if (!product) return;
+            handleAddToCart();
+            window.location.href = "checkout.html";
+        }
+
+        function showError() {
+            document.getElementById('error-state').style.display = 'block';
+            document.getElementById('product-content').style.display = 'none';
+        }
+
+        function pageInit() {
+            loadProduct();
+        }
+    </script>
+</body>
+
+</html>
